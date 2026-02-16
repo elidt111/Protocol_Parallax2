@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>GLITCH - Ficha Oficial</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="main-header">
+            <div class="field"><label>NOME</label><input type="text" id="nome"></div>
+            <div class="field small"><label>NÍVEL</label><input type="number" id="nivel" value="1" min="1" onchange="calcularTudo()"></div>
+            <div class="field">
+                <label>FORMAÇÃO</label>
+                <select id="formacao" onchange="calcularTudo()">
+                    <option value="none">Selecione...</option>
+                    <option value="fisica_teorica">Física Teórica</option>
+                    <option value="engenharia_avancada">Engenharia Avançada</option>
+                    <option value="ciencia_computacao">Ciência da Computação</option>
+                    <option value="neuro_psico">Neurociência & Psicologia</option>
+                    <option value="bio_medicina">Bioengenharia & Medicina</option>
+                    <option value="filosofia_etica">Filosofia Científica & Ética</option>
+                    <option value="crono_socio">Crono-História & Sociologia</option>
+                    <option value="energia_materia">Energia, Matéria & Fenômenos</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>ESPECIALIZAÇÃO</label>
+                <select id="especializacao" onchange="calcularTudo()">
+                    <option value="none">Selecione...</option>
+                    <option value="ia">Inteligência Artificial</option>
+                    <option value="mec_temporal">Mecânica Temporal</option>
+                    <option value="cyber_hack">Cibersegurança & Hacking</option>
+                    <option value="eng_campo">Engenharia de Campo</option>
+                    <option value="psico_temporal">Psicologia Temporal</option>
+                    <option value="modelagem">Modelagem & Simulação</option>
+                    <option value="forense">Análise Forense</option>
+                    <option value="etica_post">Ética Post-Humanismo</option>
+                    <option value="psicohistoria">Psicohistória Preditiva</option>
+                    <option value="antimateria">Manipulação de Antimáteria</option>
+                    <option value="dobra">Arquitetura de Dobra</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>UNIVERSIDADE</label>
+                <select id="universidade" onchange="calcularTudo()">
+                    <option value="none">Selecione...</option>
+                    <option value="todai">Todai (Tóquio)</option>
+                    <option value="kyoto">Kyoto Tech</option>
+                    <option value="osaka">Osaka (Shinra)</option>
+                    <option value="tsukuba">Tsukuba</option>
+                    <option value="inet">INET</option>
+                    <option value="mit">MIT</option>
+                    <option value="cern">CERN</option>
+                    <option value="oxford">Oxford</option>
+                    <option value="heidelberg">Heidelberg</option>
+                    <option value="volkov">Volkov</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="controls-bar">
+            <button class="btn-control btn-save" onclick="exportarFicha()">💾 SALVAR FICHA</button>
+            <button class="btn-control btn-import" onclick="document.getElementById('import-file-input').click()">📂 IMPORTAR FICHA</button>
+            <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importarFicha(event)">
+        </div>
+
+        <div class="main-layout">
+            <aside class="side-col">
+                <div class="attr-grid">
+                    <div class="attr-box"><label>FIS</label><input type="number" id="attr-fis" value="0" onchange="calcularTudo()"></div>
+                    <div class="attr-box"><label>CON</label><input type="number" id="attr-con" value="0" onchange="calcularTudo()"></div>
+                    <div class="attr-box"><label>TEC</label><input type="number" id="attr-tec" value="0" onchange="calcularTudo()"></div>
+                    <div class="attr-box"><label>SOC</label><input type="number" id="attr-soc" value="0" onchange="calcularTudo()"></div>
+                    <div class="attr-box"><label>INT</label><input type="number" id="attr-int" value="0" onchange="calcularTudo()"></div>
+                </div>
+
+                <div class="pericias-list">
+                    <h3>PERÍCIAS / STATUS</h3>
+                    <div id="skills-container"></div>
+                </div>
+            </aside>
+
+            <main class="center-col">
+                <div class="stats-row">
+                    <div class="stat-card"><label>HP</label><div class="val" id="stat-hp">20</div></div>
+                    <div class="stat-card"><label>ETP (ESTABILIDADE)</label><div class="val" id="stat-etp">10</div></div>
+                    <div class="stat-card"><label>MOCHILA (SLOTS)</label><div class="val" id="stat-mochila">0</div></div>
+                </div>
+                <div class="box"><label>HABILIDADES ATIVAS</label><div id="hab-display" class="hab-display"></div></div>
+                <div class="box"><label>BÔNUS PASSIVOS</label><div id="passivo-display" class="hab-display"></div></div>
+                <div class="roll-system">
+                    <div class="die-display" id="die-result">00</div>
+                    <div class="die-display" id="die-formula" style="font-size: 12px; color: #00f2ff; margin-top: 8px; min-height: 20px;"></div>
+                    <button class="btn-cyan" onclick="rolarD20()">ROLAR D20</button>
+                    <div style="margin-top: 10px;">
+                        <input type="text" id="custom-formula" placeholder="ex: 2d4+2d6+1d12" style="width: 100%; padding: 4px; font-size: 10px; background: var(--panel); border: 1px solid var(--border); color: #fff;">
+                        <button class="btn-cyan" onclick="rolarFormula()" style="width: 100%; margin-top: 5px;">ROLAR FÓRMULA</button>
+                    </div>
+                </div>
+
+                <div class="chat-log-box">
+                    <div class="chat-log-header">
+                        <h3>LOG DE ROLAGENS</h3>
+                        <button class="btn-clear-log" onclick="limparLogRolagens()" title="Limpar histórico">🗑️</button>
+                    </div>
+                    <div id="chat-log" class="chat-log"></div>
+                </div>
+            </main>
+
+            <aside class="side-col">
+                <div class="inventory-box">
+                    <h3>INVENTÁRIO</h3>
+                    <button class="btn-inventory" onclick="abrirInventario()">GERENCIAR ITENS</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modal Inventário -->
+    <div id="inventory-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>INVENTÁRIO</h2>
+                <button class="btn-close" onclick="fecharInventario()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="inventory-input" placeholder="Digite os itens aqui, um por linha..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-confirm" onclick="salvarInventario()">CONFIRMAR</button>
+                <button class="btn-cancel" onclick="fecharInventario()">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Importação -->
+    <div id="import-confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>IMPORTAR FICHA</h2>
+                <button class="btn-close" onclick="cancelarImportacao()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Deseja realmente importar esta ficha? Os dados atuais serão substituídos.</p>
+                <p id="import-arquivo-info" style="color: #00f2ff; margin-top: 10px;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-confirm" onclick="confirmarImportacao()">CONFIRMAR</button>
+                <button class="btn-cancel" onclick="cancelarImportacao()">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
